@@ -322,7 +322,9 @@ def head_block(site: dict, *, title: str, description: str, canonical: str,
         f'<meta name="twitter:image" content="{esc(img)}">\n'
         '<meta name="theme-color" content="#0e6b4f">\n'
         f'<meta name="google-adsense-account" content="{esc(site["adsense_client"])}">\n'
-        '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
+        + (f'<meta name="google-site-verification" content="{esc(site["google_site_verification"])}">\n' if site.get("google_site_verification") else "")
+        + (f'<meta name="naver-site-verification" content="{esc(site["naver_site_verification"])}">\n' if site.get("naver_site_verification") else "")
+        + '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
         '<link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">\n'
         '<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">\n'
         '<link rel="stylesheet" href="/assets/style.css">\n'
