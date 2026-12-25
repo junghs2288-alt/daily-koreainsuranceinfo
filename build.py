@@ -331,6 +331,12 @@ def head_block(site: dict, *, title: str, description: str, canonical: str,
         f'<link rel="alternate" type="application/rss+xml" title="{esc(site["name"])} RSS" href="/feed.xml">\n'
         # Google AdSense — 공식 async 스크립트, 모든 페이지 <head>에 1회
         f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={esc(site["adsense_client"])}" crossorigin="anonymous"></script>\n'
+        # Google Analytics 4 — gtag.js, 모든 페이지 <head>에 1회
+        + (
+            f'<script async src="https://www.googletagmanager.com/gtag/js?id={esc(site["ga4_measurement_id"])}"></script>\n'
+            f'<script>window.dataLayer = window.dataLayer || []; function gtag(){{dataLayer.push(arguments);}} gtag(\'js\', new Date()); gtag(\'config\', \'{esc(site["ga4_measurement_id"])}\');</script>\n'
+            if site.get("ga4_measurement_id") else ""
+        )
         + ld
         + "</head>\n"
     )
