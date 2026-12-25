@@ -256,8 +256,100 @@ def body_char_count(plain: str) -> int:
     return len(plain.replace("\n", ""))
 
 
+def reading_char_count(plain: str) -> int:
+    """공백 제외 글자 수 — 읽는 시간 계산용."""
+    return len(re.sub(r"\s+", "", plain))
+
+
 def reading_minutes(chars: int) -> int:
+    """한국어: 공백 제외 글자 수 ÷ 500자/분 (최소 1분)."""
     return max(1, round(chars / 500))
+
+
+FAQ_SECTION_RE = re.compile(r"^##\s+.*(?:FAQ|자주 묻는|frequently asked|questions people ask).*$", re.I)
+
+
+def extract_faq(body: str) -> list[dict]:
+    """본문 FAQ 섹션에서 Q/A 추출.
+
+    - '### 질문' + 답변 문단 형식
+    - '**질문** 답변' 문단 형식
+    """
+    lines = body.replace("\r\n", "\n").split("\n")
+    start = None
+    for idx, line in enumerate(lines):
+        if line.startswith("## ") and FAQ_SECTION_RE.match(line.strip()):
+            start = idx + 1
+            break
+    if start is None:
+        return []
+    section: list[str] = []
+    for line in lines[start:]:
+        if line.startswith("## "):
+            break
+        section.append(line)
+    text = "\n".join(section)
+    faqs: list[dict] = []
+    if re.search(r"^### ", text, re.M):
+        blocks = re.split(r"^### ", text, flags=re.M)[1:]
+        for block in blocks:
+            q, _, rest = block.partition("\n")
+            a = " ".join(x.strip() for x in rest.split("\n") if x.strip())
+            q, a = strip_inline(q.strip()), strip_inline(a)
+            if q and a:
+                faqs.append({"q": q, "a": a})
+        return faqs
+    paras = [x.strip() for x in re.split(r"\n\s*\n", text) if x.strip()]
+    for para in paras:
+        m = re.match(r"^\*\*(.+?)\*\*\s*(.*)$", para, re.S)
+        if not m:
+            continue
+        q = strip_inline(m.group(1).strip())
+        a = strip_inline(" ".join(m.group(2).split()))
+        if q and a:
+            faqs.append({"q": q, "a": a})
+    return faqs
+
+
+def faq_jsonld(faqs: list[dict]) -> dict | None:
+    if not faqs:
+        return None
+    return {
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": f["q"],
+                "acceptedAnswer": {"@type": "Answer", "text": f["a"]},
+            }
+            for f in faqs
+        ],
+    }
+
+
+def pick_related(post: dict, posts_sorted: list[dict], limit: int = 3) -> list[dict]:
+    """클러스터 related(명시) 우선, 부족하면 같은 카테고리·공유 태그 점수순으로 보충."""
+    by_slug = {q["slug"]: q for q in posts_sorted}
+    picked: list[dict] = []
+    for s in post.get("related", []) or []:
+        q = by_slug.get(s)
+        if q and q["slug"] != post["slug"] and q not in picked:
+            picked.append(q)
+    if len(picked) < limit:
+        orig_tags = set(post.get("tags", []))
+        scored = []
+        for q in posts_sorted:
+            if q["slug"] == post["slug"] or q in picked:
+                continue
+            score = (3 if q["category"] == post["category"] else 0)
+            score += 2 * len(orig_tags & set(q.get("tags", [])))
+            scored.append((score, q))
+        scored.sort(key=lambda t: -t[0])
+        for _, q in scored:
+            if len(picked) >= limit:
+                break
+            picked.append(q)
+    return picked[:limit]
 
 
 # ---------------------------------------------------------------------------
@@ -506,7 +598,9 @@ def build() -> int:
         p["_html"] = html_body
         p["_headings"] = headings
         p["_chars"] = body_char_count(plain)
-        p["reading_minutes"] = reading_minutes(p["_chars"])
+        p["_reading_chars"] = reading_char_count(plain)
+        p["reading_minutes"] = reading_minutes(p["_reading_chars"])
+        p["_faq"] = extract_faq(p["body"])
         p["_updated"] = p.get("updated") or p["date"]
         p["_author"] = p.get("author") or site["author"]
 
@@ -565,20 +659,23 @@ def build() -> int:
         "</section>"
     )
 
-    latest_cards = "".join(post_card(p, site) for p in others[:4])
+    latest_cards = "".join(post_card(p, site) for p in others[:9])
     cat_tiles = ""
     for c in site["categories"]:
         cposts = [p for p in posts_sorted if p["category"] == c["slug"]]
-        top = cposts[0] if cposts else None
-        top_line = (
-            f'<p class="cat-tile-latest"><span>최신</span> {esc(top["title"])}</p>' if top else
-            '<p class="cat-tile-latest"><span>최신</span> 곧 새 글이 올라옵니다</p>'
-        )
+        if cposts:
+            lis = "".join(
+                f'<li><a href="/posts/{p["slug"]}/">{esc(p["title"])}</a></li>' for p in cposts[:3]
+            )
+            cat_list = f'<ul class="cat-tile-list">{lis}</ul>'
+        else:
+            cat_list = '<p class="cat-tile-latest">곧 새 글이 올라옵니다</p>'
         cat_tiles += (
-            f'<a class="cat-tile cat-tile-{c["slug"]}" href="/category/{c["slug"]}/">'
-            f'<span class="cat-tile-count">{len(cposts)}편</span>'
-            f'<h3>{esc(c["name"])}</h3><p>{esc(c["desc"])}</p>{top_line}'
-            '<span class="cat-tile-more">모아 보기 <span aria-hidden="true">→</span></span></a>\n'
+            f'<div class="cat-tile cat-tile-{c["slug"]}">'
+            f'<span class="cat-tile-count">글 {len(cposts)}편</span>'
+            f'<h3><a href="/category/{c["slug"]}/">{esc(c["name"])}</a></h3>'
+            f'<p>{esc(c["desc"])}</p>{cat_list}'
+            f'<a class="cat-tile-more" href="/category/{c["slug"]}/">모아 보기 <span aria-hidden="true">→</span></a></div>\n'
         )
 
     tag_count: dict[str, int] = {}
@@ -594,7 +691,8 @@ def build() -> int:
         hero
         + '\n<section class="section wrap" aria-labelledby="latest-title">\n'
         '  <div class="section-head"><h2 id="latest-title">최신 글</h2>'
-        '<a class="section-more" href="/feed.xml">RSS로 구독 <span aria-hidden="true">→</span></a></div>\n'
+        '<div class="section-links"><a class="section-more" href="/articles/">전체 글 보기 <span aria-hidden="true">→</span></a>'
+        '<a class="section-more" href="/feed.xml">RSS로 구독 <span aria-hidden="true">→</span></a></div></div>\n'
         f'  <div class="grid grid-2">{latest_cards}</div>\n'
         "</section>\n"
         '<section class="section wrap" aria-labelledby="cats-title">\n'
@@ -663,9 +761,51 @@ def build() -> int:
             site, title=f'{c["name"]} | {site["name"]}',
             description=f'{c["name"]} — {c["desc"]}', canonical=canonical,
             og_type="website", og_image="/assets/images/og-default.jpg", jsonld=ld,
+            noindex=len(cposts) < 5,
         )
         write(f'category/{c["slug"]}/index.html',
               page_shell(site, head_html=head, active=c["slug"], main_html=main))
+
+    # ---- 전체 글 보기 -----------------------------------------------------
+    all_cards = "".join(post_card(p, site, size="lg") for p in posts_sorted)
+    articles_main = (
+        '<section class="page-head wrap">\n'
+        '  <nav class="breadcrumb" aria-label="위치"><a href="/">홈</a><span aria-hidden="true">›</span><span>전체 글</span></nav>\n'
+        '  <p class="eyebrow">ALL ARTICLES</p>\n'
+        '  <h1>전체 글 보기</h1>\n'
+        f'  <p class="lede">{esc(site["name"])}에 올라온 글 {len(posts_sorted)}편을 최신순으로 모았습니다.</p>\n'
+        f'  <p class="count">글 {len(posts_sorted)}편</p>\n'
+        "  </section>\n"
+        '<section class="section wrap">\n'
+        f'  <div class="grid grid-2">{all_cards}</div>\n'
+        "  </section>"
+    )
+    articles_canonical = f"{base}/articles/"
+    articles_ld = [
+        {
+            "@type": "CollectionPage",
+            "name": f'전체 글 — {site["name"]}',
+            "url": articles_canonical,
+            "description": f'{site["name"]}의 모든 글 목록',
+            "inLanguage": "ko-KR",
+            "isPartOf": {"@type": "WebSite", "name": site["name"], "url": base + "/"},
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "홈", "item": base + "/"},
+                {"@type": "ListItem", "position": 2, "name": "전체 글", "item": articles_canonical},
+            ],
+        },
+    ]
+    articles_head = head_block(
+        site, title=f'전체 글 보기 | {site["name"]}',
+        description=f'{site["name"]}의 모든 글을 최신순으로 모았습니다.',
+        canonical=articles_canonical, og_type="website",
+        og_image="/assets/images/og-default.jpg", jsonld=articles_ld,
+    )
+    write("articles/index.html",
+          page_shell(site, head_html=articles_head, active="", main_html=articles_main))
 
     # ---- 글 페이지 -------------------------------------------------------
     for i, p in enumerate(posts_sorted):
@@ -709,20 +849,14 @@ def build() -> int:
                 f"  <ul>{sitems}</ul>\n"
                 "</section>\n"
             )
-        # 관련 글
-        related = [q for q in posts_sorted if q["slug"] != p["slug"] and q["category"] == p["category"]]
-        for q in posts_sorted:
-            if len(related) >= 2:
-                break
-            if q["slug"] != p["slug"] and q not in related:
-                related.append(q)
-        related = related[:2]
+        # 관련 글 — 클러스터 3개
+        related = pick_related(p, posts_sorted, 3)
         related_html = ""
         if related:
             related_html = (
                 '<section class="section related wrap" aria-labelledby="related-title">\n'
                 '  <div class="section-head"><h2 id="related-title">함께 읽으면 좋은 글</h2></div>\n'
-                f'  <div class="grid grid-2">{"".join(post_card(q, site) for q in related)}</div>\n'
+                f'  <div class="grid grid-3">{"".join(post_card(q, site) for q in related)}</div>\n'
                 "</section>\n"
             )
         prev_post = posts_sorted[i - 1] if i > 0 else None
@@ -748,7 +882,8 @@ def build() -> int:
             f'    <h1 class="post-title">{esc(p["title"])}</h1>\n'
             f'    <p class="post-desc">{esc(p["description"])}</p>\n'
             f'    <div class="meta meta-post"><span class="author">{esc(p["_author"])}</span><span class="dot">·</span>'
-            f'<time datetime="{esc(p["date"])}">{esc(date_ko(p["date"]))}</time><span class="dot">·</span>'
+            f'<span>발행 <time datetime="{esc(p["date"])}">{esc(date_ko(p["date"]))}</time></span><span class="dot">·</span>'
+            f'<span>수정 <time datetime="{esc(p["_updated"])}">{esc(date_ko(p["_updated"]))}</time></span><span class="dot">·</span>'
             f'<span>읽는 데 {p["reading_minutes"]}분</span><span class="dot">·</span><span>본문 {p["_chars"]:,}자</span></div>\n'
             "  </header>\n"
             '  <figure class="post-cover wrap">\n'
@@ -766,11 +901,14 @@ def build() -> int:
             '        <div>\n'
             f'          <p class="author-name">{esc(p["_author"])}</p>\n'
             f'          <p class="author-note">{esc(site["author_note"])}</p>\n'
-            f'          <p class="author-meta">기준일 {esc(date_ko(p["date"]))}'
-            + (f' · 수정 {esc(date_ko(p["_updated"]))}' if p["_updated"] != p["date"] else "")
+            f'          <p class="author-meta">발행일 {esc(date_ko(p["date"]))} · 최종 수정일 {esc(date_ko(p["_updated"]))}'
             + ' · 이 글은 일반 정보 안내이며 세무·법률·금융 자문이 아닙니다.</p>\n'
             "        </div>\n"
             "      </div>\n"
+            '      <div class="subscribe-box">\n'
+            '        <p class="subscribe-title">매일 새 글을 받아보세요</p>\n'
+            f'        <p>새 글은 <a href="/feed.xml">RSS</a>로 바로 받을 수 있습니다. 이메일 구독을 원하면 <a href="mailto:{esc(site["email"])}?subject={quote("데일리 라이프 구독 신청")}">구독 신청 메일</a>을 보내주세요.</p>\n'
+            '      </div>\n'
             f"      {pn}\n"
             "    </div>\n"
             "    <aside class=\"post-side\">\n"
@@ -816,9 +954,13 @@ def build() -> int:
             ],
         }
         title = f'{p["title"]} | {site["name"]}'
+        post_jsonld = [ld_article, ld_bread]
+        faq_obj = faq_jsonld(p.get("_faq") or [])
+        if faq_obj:
+            post_jsonld.append(faq_obj)
         head = head_block(
             site, title=title, description=p["description"], canonical=canonical,
-            og_type="article", og_image=f'/{cover}', jsonld=[ld_article, ld_bread],
+            og_type="article", og_image=f'/{cover}', jsonld=post_jsonld,
         )
         write(f'posts/{p["slug"]}/index.html',
               page_shell(site, head_html=head, active=c["slug"], main_html=main))
@@ -916,13 +1058,16 @@ def build() -> int:
         f"User-agent: *\nAllow: /\n\nSitemap: {base}/sitemap.xml\n",
     )
 
-    latest_date = posts_sorted[0]["date"] if posts_sorted else site.get("founded", "2026-12-25")
+    latest_date = max((p["_updated"] for p in posts_sorted), default=site.get("founded", "2026-12-25"))
     urls: list[tuple[str, str, str, str]] = [  # (loc, lastmod, changefreq, priority)
         (base + "/", latest_date, "daily", "1.0"),
     ]
     for c in site["categories"]:
         cposts = [p for p in posts_sorted if p["category"] == c["slug"]]
-        urls.append((f'{base}/category/{c["slug"]}/', cposts[0]["date"] if cposts else latest_date, "weekly", "0.7"))
+        if len(cposts) < 5:
+            continue  # 글 5편 미만(noindex) 카테고리는 사이트맵에서 제외
+        urls.append((f'{base}/category/{c["slug"]}/', max(p["_updated"] for p in cposts), "weekly", "0.7"))
+    urls.append((f"{base}/articles/", latest_date, "daily", "0.6"))
     for p in posts_sorted:
         urls.append((post_url(p, site), p["_updated"], "monthly", "0.8"))
     for pg in pages:
