@@ -1,0 +1,31 @@
+{
+  "name": "데일리 라이프",
+  "name_en": "Daily Life",
+  "tagline": "매일 챙기면 돈이 되는 생활 정보",
+  "description": "생활정보·트렌드·알짜 팁을 매일 정리하는 한국어 라이프스타일 매거진. 연말정산, 최저임금, 난방비처럼 생활에 바로 닿는 숫자를 공식 자료로 확인해 전합니다.",
+  "base_url": "https://daily.koreainsuranceinfo.com",
+  "lang": "ko",
+  "locale": "ko_KR",
+  "adsense_client": "ca-pub-8744625866268565",
+  "email": "junghs2288@gmail.com",
+  "author": "데일리 라이프 편집부",
+  "author_note": "공개된 공식 자료와 보도자료를 확인해 생활에 필요한 숫자만 추려 씁니다.",
+  "founded": "2026-12-25",
+  "categories": [
+    {
+      "slug": "living",
+      "name": "생활정보",
+      "desc": "전기요금, 난방비, 통신비처럼 매달 나가는 생활비와 제도를 정리합니다."
+    },
+    {
+      "slug": "trend",
+      "name": "트렌드·이슈",
+      "desc": "최저임금, 정책 변경처럼 지금 많이 찾는 이슈를 숫자와 일정으로 풀어 씁니다."
+    },
+    {
+      "slug": "tips",
+      "name": "알짜 팁",
+      "desc": "연말정산, 환급금, 할인 제도처럼 놓치면 손해인 실전 정보를 모읍니다."
+    }
+  ]
+}
