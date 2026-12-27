@@ -11,6 +11,7 @@
 
 ```
 build.py               정적 사이트 생성기 (의존성 0)
+calculator_pages.py    무료 계산기 페이지 생성 모듈 (build.py 에서 import)
 content/
   site.json            사이트 설정·카테고리·AdSense·연락처
   posts.json           글 목록 (배열) — 새 글은 여기에 추가
@@ -21,9 +22,16 @@ static/
   favicon.svg
   assets/
     style.css, main.js
+    calculators/       무료 계산기 JS (electricity.js)
     images/            표지·OG·파비콘 이미지
 dist/                  빌드 산출물 (.gitignore, Cloudflare Pages가 생성)
 ```
+
+## 무료 계산기 (2026-12-27 추가)
+
+- `/calculators/` — 허브 (계산기 목록)
+- `/calculators/electricity/` — 가정용 전기요금·누진세 계산기: 2026년 한국전력 주택용 저압·고압 누진 3단계 요금(기본요금 910·1,600·7,300 / 120.0·214.6·307.3원, 고압 730·1,260·6,060 / 105.0·174.0·242.3원), 하계(7~8월) 300·450kWh 구간, 동계·하계 1,000kWh 초과 슈퍼유저(저압 736.2·고압 601.3원), 기후환경요금 9.0원, 연료비조정요금 +5.0원(2026년 4분기·2027년 1분기), 부가가치세 10%, 전력산업기반기금 2.7%, 대가족·복지할인을 반영. 월 사용량·계절·저압/고압·할인 입력 → 예상 전기요금과 다음 누진 구간까지 남은 kWh. 100% 클라이언트 JS.
+- 두 페이지 모두 기존 `head_block`·`page_shell`·AdSense 슬롯 `6550255881`을 그대로 쓰고, 헤더 내비 `계산기`, 홈 상단 `무료 계산기` 섹션, `sitemap.xml`에 포함됩니다.
 
 ## 새 글 추가하기 (n8n / 무료 AI 자동 발행용)
 
