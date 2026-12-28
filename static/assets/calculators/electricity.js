@@ -276,6 +276,28 @@
     var welfareEl = $('el-welfare');
     var errorEl = $('el-error');
 
+    /* GA4 — 계산기 사용 이벤트(페이지당 1회)와 초기화 이벤트. 실패해도 계산기는 그대로 동작합니다. */
+    var useTracked = false;
+    var lastResetAt = 0;
+    function trackCalc(eventName) {
+      try {
+        if (typeof gtag === 'function') {
+          gtag('event', eventName, { calculator_name: 'electricity', site_sub: 'daily' });
+        }
+      } catch (e) { /* analytics must never break the calculator */ }
+    }
+    function trackUse() {
+      if (useTracked) return;
+      useTracked = true;
+      trackCalc('calculator_use');
+    }
+    function trackReset() {
+      var now = Date.now();
+      if (now - lastResetAt < 1000) return;
+      lastResetAt = now;
+      trackCalc('calculator_reset');
+    }
+
     function checkedVal(name, fallback) {
       var el = document.querySelector('input[name="' + name + '"]:checked');
       return el ? el.value : fallback;
@@ -305,11 +327,11 @@
       if (!(raw > 0) || raw > 5000) {
         errorEl.textContent = '월 사용량을 0.1~5,000kWh 사이 숫자로 입력하세요.';
         errorEl.hidden = false;
-        return;
+        return false;
       }
       errorEl.hidden = true;
       var r = calcBill(inp);
-      if (!r) return;
+      if (!r) return false;
 
       $('el-result-total').textContent = won(r.total);
       $('el-result-sub').textContent = numText(r.usage) + 'kWh · ' + r.seasonLabel + ' · ' + r.voltageLabel +
@@ -381,11 +403,12 @@
       $('el-result-note').textContent = numText(r.usage) + 'kWh · ' + r.seasonLabel + ' · ' + r.voltageLabel + ' 기준: 전기요금계 ' +
         fmt(r.electricityTotal) + '원' + (r.discountAmount > 0 ? ' − 할인 ' + fmt(r.discountAmount) + '원' : '') +
         ' + 부가세 ' + fmt(r.vat) + '원 + 전력기금 ' + fmt(r.fund) + '원 = ' + fmt(r.total) + '원.';
+      return true;
     }
 
-    form.addEventListener('submit', function (e) { e.preventDefault(); render(); });
-    form.addEventListener('input', function () { render(); });
-    form.addEventListener('change', function () { render(); });
+    form.addEventListener('submit', function (e) { e.preventDefault(); if (render()) trackUse(); });
+    form.addEventListener('input', function () { if (render()) trackUse(); });
+    form.addEventListener('change', function () { if (render()) trackUse(); });
 
     var chips = document.getElementById('el-chips-usage');
     if (chips) {
@@ -393,7 +416,7 @@
         var btn = e.target.closest ? e.target.closest('button[data-value]') : null;
         if (!btn) return;
         usageEl.value = btn.getAttribute('data-value');
-        render();
+        if (render()) trackUse();
       });
     }
 
@@ -403,6 +426,7 @@
         form.reset();
         usageEl.value = '350';
         render();
+        trackReset();
       });
     }
 
