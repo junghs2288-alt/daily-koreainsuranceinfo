@@ -460,7 +460,7 @@ def head_block(site: dict, *, title: str, description: str, canonical: str,
         + '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
         '<link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">\n'
         '<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">\n'
-        '<link rel="stylesheet" href="/assets/style.css">\n'
+        '<link rel="stylesheet" href="/assets/style.css?v=20270101">\n'
         f'<link rel="alternate" type="application/rss+xml" title="{esc(site["name"])} RSS" href="/feed.xml">\n'
         # Google AdSense — official-host-gated async loader (ads=False on 404/search/category/archive, and never on private hosts)
         + (

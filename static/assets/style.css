@@ -525,8 +525,8 @@ tbody tr:nth-child(even) td { background: #fcfbf7; }
 
 /* ================================================================== calculators */
 
-.calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 560px)); gap: 20px; }
-.hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 560px)); gap: 20px; }
+.calc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.hub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .hub-grid-single { grid-template-columns: minmax(0, 720px); }
 .calc-tile {
   display: flex; flex-direction: column; gap: 8px; min-width: 0;
