@@ -304,7 +304,7 @@
           if (t.status === 'done') badge = '<span class="mv-badge mv-badge-done">완료</span>';
           else if (t.status === 'overdue') badge = '<span class="mv-badge mv-badge-over">' + t.diff + '일 지남</span>';
           else if (t.status === 'today') badge = '<span class="mv-badge mv-badge-today">오늘 기한</span>';
-          else if (t.status === 'upcoming') badge = '<span class="mv-badge">' + t.dday + ' · ' + escHtml(t.dueLabel) + '</span>';
+          else if (t.status === 'upcoming') badge = '<span class="mv-badge">' + ddayLabel(t.diff) + ' · ' + escHtml(t.dueLabel) + '</span>';
           else badge = '<span class="mv-badge">' + escHtml(t.dueLabel) + '</span>';
           html += '<label class="mv-item' + (t.done ? ' is-done' : '') + (t.status === 'overdue' ? ' is-overdue' : '') + '" data-id="' + escHtml(t.id) + '">' +
             '<input type="checkbox" data-mv-id="' + escHtml(t.id) + '"' + (t.done ? ' checked' : '') + '>' +
