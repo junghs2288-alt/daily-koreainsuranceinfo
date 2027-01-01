@@ -621,7 +621,7 @@ def _move_checklist_main(site: dict, in_article_ad_html: str) -> str:
   </div>
 </section>
 
-<script src="/assets/calculators/move-checklist.js" defer></script>'''
+<script src="/assets/calculators/move-checklist.js?v=20270101" defer></script>'''
     return main
 
 
