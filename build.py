@@ -397,6 +397,7 @@ def pick_related(post: dict, posts_sorted: list[dict], limit: int = 3) -> list[d
 
 FOOTER_LINKS = [
     ("/calculators/electricity/", "전기요금 계산기"),
+    ("/calculators/move-checklist/", "이사 체크리스트"),
     ("/about/", "소개"),
     ("/privacy/", "개인정보처리방침"),
     ("/contact/", "문의"),

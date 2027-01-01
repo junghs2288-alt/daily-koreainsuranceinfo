@@ -18,7 +18,7 @@ GA4·디자인을 유지합니다. 외부 스크립트·서버 호출 없이 100
 
 from __future__ import annotations
 
-CALC_LASTMOD = "2026-12-27"
+CALC_LASTMOD = "2027-01-01"
 
 # ---------------------------------------------------------------------------
 # FAQ (화면 표시 + FAQPage JSON-LD 공용)
@@ -78,6 +78,52 @@ ELECTRICITY_FAQ = [
 ]
 
 
+MOVE_FAQ = [
+    (
+        "전입신고는 이사한 날부터 며칠 안에 해야 하나요?",
+        "이사한 날부터 14일 이내에 해야 합니다. 이 기한은 주민등록법 제16조 제1항에 정해져 있고, 정당한 사유 없이 기한을 "
+        "넘기면 같은 법 제40조에 따라 5만 원 이하의 과태료가 부과될 수 있습니다. 다만 임대차 보증금을 지키려면 이사 당일에 "
+        "전입신고와 확정일자를 함께 받는 것이 안전합니다. 대항력은 인도와 전입신고를 마친 다음 날 0시부터 생기기 때문입니다.",
+    ),
+    (
+        "전입신고와 확정일자는 꼭 같은 날 받아야 하나요?",
+        "법으로 같은 날 받으라고 정해져 있지는 않지만, 같은 날 받는 것이 가장 안전합니다. 확정일자는 임차인의 보증금 "
+        "우선변제권을 갖추는 수단이고, 주민센터 방문(건당 600원)이나 인터넷등기소(건당 500원)에서 신청할 수 있습니다. "
+        "전입신고를 늦게 하면 대항력을 갖추는 시점도 그만큼 늦어져, 그사이 집주인이 바뀌거나 근저당이 생기면 위험할 수 있습니다.",
+    ),
+    (
+        "대항력은 정확히 언제 생기나요?",
+        "주택의 인도와 전입신고를 마친 다음 날 0시부터 제3자에게 대항할 수 있습니다(주택임대차보호법 제3조 제1항). "
+        "예를 들어 1월 15일에 입주하고 그날 전입신고를 마치면 1월 16일 0시부터 대항력이 생깁니다. "
+        "여기에 확정일자까지 받아 두면 후순위 담보권자보다 보증금을 우선해서 받을 수 있는 우선변제권도 갖추게 됩니다.",
+    ),
+    (
+        "자동차가 있으면 언제까지 주소를 바꿔야 하나요?",
+        "자동차를 그대로 가지고 이사만 했다면 주소·사용본거지 변경 사유가 생긴 날부터 30일 이내에 변경등록을 신청해야 합니다"
+        "(자동차등록령 제22조). 이사하면서 차를 매매로 넘겨받았다면 매수한 날부터 15일 이내에 이전등록을 신청해야 하고"
+        "(같은 영 제26조), 주소 변경 사유가 함께 있으면 이전등록만 신청하면 됩니다. 차량 등록은 자동차민원 대국민포털이나"
+        "등록관청에서 처리합니다.",
+    ),
+    (
+        "이사 당일 공과금은 어떻게 정산하나요?",
+        "전기·가스·수도의 계량기 지수를 이사 당일 사진으로 남기고 각 공급 사업자에 통보하면 됩니다. 전기는 한국전력(국번 없이 123) "
+        "또는 한전ON 앱, 도시가스는 지역 도시가스사 고객센터, 수도는 지자체 수도사업소나 관리사무소에 연락합니다. "
+        "아파트라면 관리사무소에서 관리비 정산과 장기수선충당금 정산 내역도 확인하세요.",
+    ),
+    (
+        "우편물 주소이전 서비스는 어떻게 신청하나요?",
+        "우체국 홈페이지나 가까운 우체국 창구에서 신청할 수 있습니다. 구 주소로 배달될 우편물을 새 주소로 일정 기간(보통 1~3개월) "
+        "전송해 주는 서비스입니다. 은행·카드·보험·통신사 주소는 금융결제원 주소변경 서비스나 각 회사 앱에서 따로 바꿔야 합니다.",
+    ),
+    (
+        "이 체크리스트의 날짜는 어떻게 계산되나요?",
+        "이사일을 기준으로 각 할 일의 권장일과 법정 기한을 일수로 더하고 빼서 표시합니다. 예를 들어 이사일이 1월 15일이면 "
+        "전입신고 법정 기한은 1월 29일, 자동차 이전등록 기한은 1월 30일, 주소 변경등록 기한은 2월 14일입니다. "
+        "체크한 내용은 이 브라우저에만 저장되며 서버로 전송하지 않습니다.",
+    ),
+]
+
+
 def _faq_jsonld(faqs: list[tuple[str, str]]) -> dict:
     return {
         "@type": "FAQPage",
@@ -115,7 +161,7 @@ def _faq_html(faqs: list[tuple[str, str]]) -> str:
 
 def _hub_main(in_article_ad_html: str) -> str:
     tiles = (
-        '<div class="hub-grid hub-grid-single">'
+        '<div class="hub-grid">'
         '<a class="calc-tile" href="/calculators/electricity/">'
         '<span class="calc-tile-icon" aria-hidden="true">⚡</span>'
         '<span class="calc-tile-kicker">CALCULATOR 01 · 2026</span>'
@@ -124,6 +170,15 @@ def _hub_main(in_article_ad_html: str) -> str:
         '한국전력 주택용 누진 3단계 요금으로 예상 전기요금과 다음 누진 구간까지 남은 kWh를 계산합니다. '
         '부가가치세 10%와 전력산업기반기금 2.7%까지 반영.</span>'
         '<span class="calc-tile-more">계산해 보기 <span aria-hidden="true">→</span></span>'
+        '</a>'
+        '<a class="calc-tile" href="/calculators/move-checklist/">'
+        '<span class="calc-tile-icon" aria-hidden="true">📦</span>'
+        '<span class="calc-tile-kicker">CHECKLIST · 2027</span>'
+        '<strong class="calc-tile-title">이사·전입신고 D-day 체크리스트</strong>'
+        '<span class="calc-tile-desc">이사일과 계약 유형, 자동차·전학 여부를 넣으면 전입신고 14일 기한부터 '
+        '확정일자, 자동차 이전등록 15일·주소 변경등록 30일까지 할 일과 기한을 날짜순으로 정리합니다. '
+        '체크 상태는 브라우저에만 저장.</span>'
+        '<span class="calc-tile-more">체크리스트 만들기 <span aria-hidden="true">→</span></span>'
         '</a>'
         '</div>'
     )
@@ -142,13 +197,17 @@ def _hub_main(in_article_ad_html: str) -> str:
         '<section class="section wrap">\n'
         '  <div class="calc-guide prose">\n'
         '    <h2>계산기 기준을 먼저 확인하세요</h2>\n'
-        '    <p>전기요금 계산기는 2026년 12월 27일 기준 한국전력 주택용 전력 요금표(기본요금·전력량요금, 2023년 11월 9일 시행분 유지)와 '
+        '    <p>계산기는 두 종류입니다. 전기요금 계산기는 2026년 12월 27일 기준 한국전력 주택용 전력 요금표(기본요금·전력량요금, 2023년 11월 9일 시행분 유지)와 '
         '기후환경요금 9.0원/kWh, 연료비조정요금 +5.0원/kWh(2026년 4분기·2027년 1분기 동일), 부가가치세 10%, '
         '전력산업기반기금 2.7%를 씁니다. 계산 결과는 모의 계산 참고용이며 실제 한전 고지서와 차이가 날 수 있습니다.</p>\n'
+        '    <p>이사 체크리스트는 이사일을 기준으로 주민등록법 제16조의 전입신고 14일 기한, 주택임대차보호법의 대항력·확정일자, '
+        '자동차등록령의 이전등록 15일·변경등록 30일 기한을 날짜로 계산해 보여 줍니다. 체크한 내용은 서버가 아니라 이 브라우저에만 저장됩니다.</p>\n'
         '    <p>계절은 하계(7~8월)와 기타 계절로 나뉘고, 하계에는 누진 구간이 300kWh·450kWh로 넓어집니다. '
         '하계·동계(12~2월)에 1,000kWh를 넘는 사용분에는 슈퍼유저 요금(저압 736.2원, 고압 601.3원/kWh)이 붙습니다.</p>\n'
         '    <h2>함께 보면 좋은 글</h2>\n'
         '    <ul>'
+        '<li><a href="/posts/moving-administrative-procedure-step-by-step-guide/">이사할 때 해야 할 행정 절차 순서 — 전입신고부터 공과금 정산까지 5단계 체크리스트</a></li>'
+        '<li><a href="/posts/jeonse-deposit-return-guarantee-condition-guide/">전세보증금 반환보증 가입 조건 — 보증금 지키는 가입 요건과 신청 방법</a></li>'
         '<li><a href="/posts/winter-heating-electricity-saving-checklist/">겨울철 난방비·전기요금 아끼는 실전 체크리스트 (2026년 4분기 요금 기준)</a></li>'
         '<li><a href="/posts/energy-voucher-application-and-usage-guide/">에너지바우처 신청 대상과 사용처 — 지원 금액 확인 및 실전 사용법</a></li>'
         '<li><a href="/posts/public-utility-bill-reduction-guide/">공공요금 감면 제도 신청 대상과 요금 할인받는 방법 총정리</a></li>'
@@ -404,6 +463,169 @@ def _electricity_main(site: dict, in_article_ad_html: str) -> str:
 
 
 # ---------------------------------------------------------------------------
+# ② 이사·전입신고 D-day 체크리스트: /calculators/move-checklist/
+# ---------------------------------------------------------------------------
+
+def _move_checklist_main(site: dict, in_article_ad_html: str) -> str:
+    main = f'''<section class="page-head wrap">
+  <nav class="breadcrumb" aria-label="위치"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/calculators/">계산기</a><span aria-hidden="true">›</span><span>이사 체크리스트</span></nav>
+  <p class="eyebrow">CHECKLIST · 2027</p>
+  <h1>이사·전입신고 D-day 체크리스트</h1>
+  <p class="lede">이사 날짜와 계약 유형(전세·월세·매매), 자동차·전학 여부를 넣으면 <strong>전입신고 14일 기한</strong>부터 <strong>확정일자</strong>, <strong>자동차 이전등록 15일</strong>·<strong>주소 변경등록 30일</strong>까지 할 일과 기한을 날짜순으로 정리해 체크리스트로 보여 줍니다. 체크한 내용은 이 브라우저에만 저장됩니다.</p>
+  <p class="count">근거: 주민등록법 제16조·제40조 · 주택임대차보호법 제3조 · 자동차등록령 제22조·제26조 · 기준일 2027-01-01</p>
+</section>
+
+<section class="section wrap calc-layout" aria-label="이사 체크리스트 조건 입력">
+  <div class="calc-card">
+    <h2>이사 조건 입력</h2>
+    <p class="calc-card-sub">값을 바꾸면 오른쪽 요약과 아래 체크리스트가 바로 다시 계산됩니다.</p>
+    <form class="calc-form" id="mv-form" novalidate>
+      <div class="field">
+        <label class="calc-label" for="mv-date">이사일 (새 집에 들어가는 날)</label>
+        <div class="input-wrap">
+          <input id="mv-date" name="date" type="date" value="2027-01-15" aria-describedby="mv-date-help">
+        </div>
+        <p class="field-help" id="mv-date-help">짐을 옮기고 입주하는 날입니다. 이 날을 기준으로 D-day와 법정 기한을 계산합니다.</p>
+      </div>
+
+      <div class="field">
+        <label class="calc-label" for="mv-contract">계약 유형</label>
+        <div class="input-wrap">
+          <select id="mv-contract" name="contract" aria-describedby="mv-contract-help">
+            <option value="jeonse" selected>전세</option>
+            <option value="monthly">월세</option>
+            <option value="buy">매매·자가 (임대차 아님)</option>
+            <option value="other">기타</option>
+          </select>
+        </div>
+        <p class="field-help" id="mv-contract-help">전세·월세는 확정일자와 대항력 확인이 포함되고, 전세는 전세보증금 반환보증 항목이 추가됩니다.</p>
+      </div>
+
+      <div class="field">
+        <label class="calc-label" for="mv-car">자동차</label>
+        <div class="input-wrap">
+          <select id="mv-car" name="car" aria-describedby="mv-car-help">
+            <option value="none" selected>없음</option>
+            <option value="address">있음 · 주소만 변경 (30일 이내 변경등록)</option>
+            <option value="purchase">있음 · 매매로 소유권 이전 (15일 이내 이전등록)</option>
+          </select>
+        </div>
+        <p class="field-help" id="mv-car-help">자동차를 그대로 두고 이사만 하면 변경등록(30일), 매매로 넘겨받으면 이전등록(15일)이 기한입니다.</p>
+      </div>
+
+      <div class="field">
+        <label class="calc-label" for="mv-school">자녀 전학</label>
+        <div class="input-wrap">
+          <select id="mv-school" name="school">
+            <option value="no" selected>해당 없음</option>
+            <option value="yes">초·중·고 자녀 전학 있음</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="calc-actions">
+        <button class="btn" type="submit">체크리스트 만들기</button>
+        <button class="btn btn-line" type="button" id="mv-reset">체크·날짜 초기화</button>
+      </div>
+      <p class="calc-error" id="mv-error" role="alert" hidden>이사 날짜를 입력하세요.</p>
+    </form>
+  </div>
+
+  <div class="calc-card result-card" aria-live="polite" aria-atomic="false">
+    <p class="calc-kicker">이사일까지 남은 날</p>
+    <p class="calc-big" id="mv-big">D-14</p>
+    <p class="calc-sub" id="mv-sub">2027.01.15 (금) 이사 · 전세 · 자동차 없음</p>
+    <div class="mv-summary-bar" role="progressbar" aria-label="체크리스트 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="mv-progress-bar"></span></div>
+    <div class="calc-facts">
+      <div><span>진행률</span><strong id="mv-progress">0 / 13 (0%)</strong><small>완료한 할 일</small></div>
+      <div><span>기한 지난 일</span><strong id="mv-overdue">0건</strong><small>오늘 기준</small></div>
+      <div><span>다음 할 일</span><strong id="mv-next">임대차 계약서·등기부등본 확인</strong><small id="mv-next-sub">기한 정보</small></div>
+    </div>
+    <p class="calc-note" id="mv-note">이사 날짜를 입력하면 전입신고 14일 기한처럼 날짜가 정해진 할 일의 D-day와 기한 경과 여부를 표시합니다.</p>
+    <p class="calc-disclaimer">※ 참고용 체크리스트입니다. 법정 기한은 주민등록법·주택임대차보호법·자동차등록령 기준이며, 지자체 안내와 계약 조건에 따라 달라질 수 있습니다. 실제 신고·등록은 관할 주민센터·등록관청·인터넷등기소에서 확인하세요.</p>
+    <noscript><p class="calc-disclaimer">JavaScript가 꺼져 있으면 날짜별 자동 계산이 되지 않습니다. 아래에는 대표 일정만 정리해 두었습니다.</p></noscript>
+  </div>
+</section>
+
+<section class="section wrap" aria-labelledby="mv-list-title">
+  <div class="section-head"><h2 id="mv-list-title">내 이사 체크리스트</h2><div class="section-links"><span class="calc-count">체크 상태는 이 브라우저에만 저장</span></div></div>
+  <div id="mv-list" class="mv-list" aria-live="polite"></div>
+  <noscript>
+    <ul class="checklist">
+      <li>D-14 임대차 계약서·등기부등본 확인 (전세·월세)</li>
+      <li>D-7 인터넷·IPTV 이전 설치 예약, 도시가스 전출·전입 예약</li>
+      <li>D-5 대형폐기물 배출 신청</li>
+      <li>D-3 관리사무소 이사 예약, 우체국 우편물 주소이전 신청</li>
+      <li>D-0 전입신고·확정일자(전세·월세)·입주 사진 촬영</li>
+      <li>D+14 전입신고 법정 기한 (주민등록법 제16조)</li>
+      <li>D+15 자동차 이전등록 기한 (매매 시 · 자동차등록령 제26조)</li>
+      <li>D+30 자동차 주소 변경등록 기한 (자동차등록령 제22조)</li>
+    </ul>
+  </noscript>
+</section>
+
+{in_article_ad_html}
+
+<section class="section wrap">
+  <div class="calc-guide">
+    <h2>전입신고 14일, 왜 이사 당일에 하는 게 좋을까</h2>
+    <p>전입신고는 <strong>신거주지에 전입한 날부터 14일 이내</strong>에 해야 합니다(주민등록법 제16조 제1항). 정당한 사유 없이 기한을 넘기면 5만 원 이하의 과태료가 부과될 수 있습니다(같은 법 제40조). 온라인 전입신고는 정부24에서 공동인증서로 할 수 있고, 신청 후 근무일 기준 다음 날 처리 상태를 확인하는 것이 좋습니다.</p>
+    <p>더 중요한 이유는 보증금 보호입니다. 임차인은 <strong>집을 인도받고 전입신고를 마치면 그 다음 날 0시부터</strong> 제3자에게 대항할 수 있습니다(주택임대차보호법 제3조 제1항). 예를 들어 1월 15일에 입주해 그날 전입신고를 마치면 1월 16일 0시부터 대항력이 생깁니다. 전입신고를 14일 안에만 하면 된다고 미루면, 그사이 집주인이 바뀌거나 근저당이 설정됐을 때 보증금을 지키기 어려워질 수 있습니다.</p>
+
+    <h2>확정일자 — 전입신고와 같은 날 받아야 하는 이유</h2>
+    <p>확정일자는 임대차 계약서에 계약일을 확정해 주는 것으로, <strong>보증금 우선변제권</strong>을 갖추는 수단입니다. 전입신고와 함께 그날 주민센터 창구에서 받거나(건당 600원), 인터넷등기소에서 온라인으로 신청할 수 있습니다(건당 500원). 확정일자는 신청일 다음 날 0시부터 효력이 생기므로, 대항력이 생기는 전입신고 다음 날 0시와 맞추기 위해 <strong>이사 당일에 전입신고와 확정일자를 한 번에</strong> 처리하는 것이 가장 깔끔합니다.</p>
+    <p>계약 전에는 반드시 등기부등본으로 소유자와 근저당·가압류를 확인하세요. 전세라면 HUG·HF·SGI 전세보증금 반환보증 가입 요건(보증금과 집값 비율 등)도 확인해 두면, 보증금을 돌려받지 못하는 상황에 대비할 수 있습니다.</p>
+
+    <h2>자동차 기한 — 이전등록 15일, 변경등록 30일</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>상황</th><th>해야 할 일</th><th>기한</th><th>근거</th></tr></thead>
+        <tbody>
+          <tr><td>매매로 차를 넘겨받음</td><td>이전등록</td><td>매수한 날부터 15일 이내</td><td>자동차등록령 제26조</td></tr>
+          <tr><td>증여로 차를 넘겨받음</td><td>이전등록</td><td>증여받은 날부터 20일 이내</td><td>자동차등록령 제26조</td></tr>
+          <tr><td>차는 그대로, 이사만 함</td><td>주소·사용본거지 변경등록</td><td>사유 발생일부터 30일 이내</td><td>자동차등록령 제22조</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>주소 변경은 전입신고와 별개 절차입니다. 차량 등록은 자동차민원 대국민포털이나 등록관청에서 처리할 수 있고, 매매상사가 대행하기도 합니다. 기한을 넘기면 과태료가 붙을 수 있으니 위 체크리스트에서 자동차 항목을 꼭 확인하세요.</p>
+
+    <h2>이사 전 예약·정산 일정 한눈에 보기</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>시점</th><th>할 일</th><th>메모</th></tr></thead>
+        <tbody>
+          <tr><td>D-14</td><td>계약서·등기부등본 확인</td><td>전세는 보증보험 가입 가능 여부도 확인</td></tr>
+          <tr><td>D-7</td><td>인터넷·IPTV 이전 예약, 도시가스 예약</td><td>설치 공백·가스 막힘 예방</td></tr>
+          <tr><td>D-5</td><td>대형폐기물 배출 신청</td><td>스티커 구매·배출일 예약</td></tr>
+          <tr><td>D-3</td><td>관리사무소 예약, 우체국 우편물 전송 신청</td><td>엘리베이터·사다리차 공간 협의</td></tr>
+          <tr><td>D-1</td><td>전기·수도 정산 연락</td><td>계량기 지수 사진 촬영</td></tr>
+          <tr><td>D-0</td><td>전입신고, 확정일자, 입주 사진</td><td>대항력은 다음 날 0시 발생</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>자주 묻는 질문</h2>
+    {_faq_html(MOVE_FAQ)}
+
+    <div class="sources">
+      <h2>공식 출처</h2>
+      <ul>
+        <li><a href="https://www.law.go.kr/법령/주민등록법" target="_blank" rel="noopener noreferrer">국가법령정보센터 — 주민등록법 제16조(거주지의 이동)·제40조(과태료)</a></li>
+        <li><a href="https://www.gov.kr/minwon/inc/AA040_form_notice_13100000016_2.jsp" target="_blank" rel="noopener noreferrer">정부24 — 전입신고 유의사항(14일 이내·과태료·확정일자 안내)</a></li>
+        <li><a href="https://www.law.go.kr/법령/주택임대차보호법" target="_blank" rel="noopener noreferrer">국가법령정보센터 — 주택임대차보호법 제3조(대항력)·제3조의2(보증금의 회수)</a></li>
+        <li><a href="https://www.law.go.kr/법령/자동차등록령" target="_blank" rel="noopener noreferrer">국가법령정보센터 — 자동차등록령 제22조(변경등록)·제26조(이전등록)</a></li>
+        <li><a href="https://www.iros.go.kr" target="_blank" rel="noopener noreferrer">인터넷등기소 — 주택임대차 계약 확정일자 신청</a></li>
+      </ul>
+    </div>
+    <p class="calc-count">기준일 2027-01-01 · 이 페이지는 일반 정보 안내이며 법률 자문이 아닙니다. 개별 사안은 주민센터·등록관청·법무사 등 전문가와 확인하세요.</p>
+  </div>
+</section>
+
+<script src="/assets/calculators/move-checklist.js" defer></script>'''
+    return main
+
+
+# ---------------------------------------------------------------------------
 # 페이지 묶음 생성
 # ---------------------------------------------------------------------------
 
@@ -433,7 +655,13 @@ def calculator_pages(site, base, head_block, page_shell, in_article_ad, esc):
                         "position": 1,
                         "name": "가정용 전기요금·누진세 계산기",
                         "url": f"{base}/calculators/electricity/",
-                    }
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": "이사·전입신고 D-day 체크리스트",
+                        "url": f"{base}/calculators/move-checklist/",
+                    },
                 ],
             },
         },
@@ -441,8 +669,8 @@ def calculator_pages(site, base, head_block, page_shell, in_article_ad, esc):
     ]
     hub_head = head_block(
         site,
-        title=f'무료 계산기 — 전기요금·누진세 계산기 | {site["name"]}',
-        description="2026년 한국전력 주택용 누진 3단계 요금으로 월 사용량별 예상 전기요금과 다음 누진 구간까지 남은 kWh를 계산하는 가정용 전기요금 계산기. 저압·고압, 하계 구간, 대가족·복지할인, 부가세·전력기금까지 반영합니다.",
+        title=f'무료 계산기 — 전기요금·이사 체크리스트 | {site["name"]}',
+        description="2026년 한국전력 주택용 누진 3단계 요금으로 예상 전기요금과 다음 누진 구간까지 남은 kWh를 계산하는 가정용 전기요금 계산기와, 이사일 기준 전입신고 14일·확정일자·자동차 등록 기한을 정리하는 이사 D-day 체크리스트를 모은 무료 계산기 페이지.",
         canonical=hub_url,
         og_type="website",
         og_image="/assets/images/og-default.jpg",
@@ -483,6 +711,38 @@ def calculator_pages(site, base, head_block, page_shell, in_article_ad, esc):
                       page_shell(site, head_html=el_head, active="calculators", main_html=_electricity_main(site, ad_html))))
     sitemap.append((el_url, CALC_LASTMOD, "weekly", "0.9"))
 
+    # ---- ② 이사·전입신고 D-day 체크리스트 /calculators/move-checklist/ ----
+    mv_url = f"{base}/calculators/move-checklist/"
+    mv_ld = [
+        {
+            "@type": "WebApplication",
+            "name": "이사·전입신고 D-day 체크리스트 (2027)",
+            "url": mv_url,
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Any (웹 브라우저)",
+            "browserRequirements": "JavaScript",
+            "inLanguage": "ko-KR",
+            "isAccessibleForFree": True,
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"},
+            "description": "이사일과 계약 유형(전세·월세·매매), 자동차·전학 여부를 넣으면 전입신고 14일 기한, 확정일자, 대항력 발생일, 자동차 이전등록 15일·주소 변경등록 30일 기한을 날짜순 체크리스트로 정리합니다. 체크 상태는 브라우저에만 저장.",
+            "publisher": {"@type": "Organization", "name": site["name"], "url": base + "/"},
+        },
+        _breadcrumb_ld(base, [("홈", "/"), ("계산기", "/calculators/"), ("이사 체크리스트", "/calculators/move-checklist/")]),
+        _faq_jsonld(MOVE_FAQ),
+    ]
+    mv_head = head_block(
+        site,
+        title=f'이사·전입신고 체크리스트 (D-day 계산, 2027) | {site["name"]}',
+        description="이사 날짜를 넣으면 전입신고 14일 기한, 확정일자, 대항력 발생일, 자동차 이전등록 15일·주소 변경등록 30일까지 할 일을 날짜순 체크리스트로 정리합니다. 진행률과 기한 지난 일을 바로 확인하고 체크 상태를 브라우저에 저장하세요.",
+        canonical=mv_url,
+        og_type="website",
+        og_image="/assets/images/og-default.jpg",
+        jsonld=mv_ld,
+    )
+    pages_out.append(("calculators/move-checklist/index.html",
+                      page_shell(site, head_html=mv_head, active="calculators", main_html=_move_checklist_main(site, ad_html))))
+    sitemap.append((mv_url, CALC_LASTMOD, "weekly", "0.9"))
+
     return pages_out, sitemap
 
 
@@ -499,6 +759,13 @@ def home_calc_section() -> str:
         '<strong class="calc-tile-title">가정용 전기요금·누진세 계산기</strong>'
         '<span class="calc-tile-desc">월 사용량(kWh)과 계절·저압·고압·할인 조건을 넣으면 예상 전기요금과 다음 누진 구간까지 남은 kWh를 바로 계산합니다.</span>'
         '<span class="calc-tile-more">계산해 보기 <span aria-hidden="true">→</span></span>'
+        '</a>'
+        '<a class="calc-tile" href="/calculators/move-checklist/">'
+        '<span class="calc-tile-icon" aria-hidden="true">📦</span>'
+        '<span class="calc-tile-kicker">2027 · 전입신고 14일·자동차 15/30일</span>'
+        '<strong class="calc-tile-title">이사·전입신고 D-day 체크리스트</strong>'
+        '<span class="calc-tile-desc">이사일을 넣으면 전입신고·확정일자·자동차 등록 기한을 날짜순으로 정리하고, 체크한 만큼 진행률을 계산해 브라우저에 저장합니다.</span>'
+        '<span class="calc-tile-more">체크리스트 만들기 <span aria-hidden="true">→</span></span>'
         '</a>'
         '</div>\n'
         '</section>\n'
